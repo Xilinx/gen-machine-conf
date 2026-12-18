@@ -349,6 +349,23 @@ def CommitFileHash(output, macro, infile):
     CommitFilesHash(output, macro, [infile])
 
 
+def GetSdtFiles(hw_file):
+    '''Return the device tree sources of the SDT that hw_file
+    (system-top.dts) belongs to: hw_file itself, then every other .dts and
+    .dtsi file in its directory tree, sorted. system-top.dts only includes
+    the files that describe the design (pcw.dtsi, pl.dtsi, ...), so a new
+    design can change them and leave system-top.dts as it was.'''
+    sdt_dir = os.path.dirname(hw_file)
+    files = [hw_file]
+    for root, dirs, names in os.walk(sdt_dir):
+        dirs.sort()
+        for name in sorted(names):
+            path = os.path.join(root, name)
+            if name.endswith(('.dts', '.dtsi')) and path != hw_file:
+                files.append(path)
+    return files
+
+
 def GetFilesHashValue(filenames):
     '''Return a combined content hash for one or more files. Accepts a list or
     a space-separated string of paths. The path names are folded into the

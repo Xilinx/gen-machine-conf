@@ -196,8 +196,10 @@ def GenKconfigProj(args, system_conffile, hw_info, MCObject=None):
     if not os.path.isfile(Kconfig_syshw):
         raise Exception('%s is not found in tool' % Kconfig_syshw)
 
-    if common_utils.FileChanged(args.output, 'HW_FILE', args.hw_file):
-        common_utils.CommitFileHash(args.output, 'HW_FILE', args.hw_file)
+    # Only query the hash here. GenerateConfiguration() checks HW_FILE again
+    # to decide whether to regenerate, and records it once that is done.
+    if common_utils.FilesChanged(args.output, 'HW_FILE',
+                                 common_utils.GetSdtFiles(args.hw_file)):
         # When multiple SDT files configured with same memory ip with different
         # size offsets mconf/conf will use the old configs instead of new
         # to fix that removing old MEMORY related configs from sysconfig
@@ -362,7 +364,8 @@ def GetFilesToTrack(args, system_conffile):
     generated output. Returns a mapping of .statistics macro -> list of paths,
     used both for change detection (AnyFileChanged) and for recording hashes
     (CommitHashes):
-      - HW_FILE:     the system device-tree (hardware description).
+      - HW_FILE:     the system device-tree (hardware description): all
+                     of its .dts and .dtsi files, not only system-top.dts.
       - SYSTEM_CONF: the generated project config file.
       - INPUT_FILES: template YAML, domain files (from
                      CONFIG_YOCTO_MC_DOMAIN_FILEPATH) and custom DTSI files.
@@ -389,7 +392,7 @@ def GetFilesToTrack(args, system_conffile):
                     for dtsi in match.group(2).split():
                         input_files.append(common_utils.ExpandFilePath(dtsi))
     return {
-        'HW_FILE': [args.hw_file],
+        'HW_FILE': common_utils.GetSdtFiles(args.hw_file),
         'SYSTEM_CONF': [system_conffile],
         'INPUT_FILES': input_files,
     }
@@ -434,7 +437,8 @@ def GenerateConfiguration(args, hw_info, system_conffile, syshw_file, MCObject=N
             MultiConfDict = MCObject.GenerateMultiConfigs()
 
     machine_conf_file = yocto_machine.GenerateYoctoMachine(
-        args, system_conffile, syshw_file, MultiConfDict)
+        args, system_conffile, syshw_file, MultiConfDict,
+        regenerate=GenMultiConf)
 
     update_buildconf.GenLocalConf(args.localconf,
                                   machine_conf_file,
