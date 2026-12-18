@@ -958,8 +958,8 @@ def ParseSDT(args):
         # The lopper queries below are expensive and produce identical results
         # for an unchanged HW file, so reuse the previously gathered platform
         # info when the HW file has not changed.
-        hw_file_changed = common_utils.FileChanged(
-            args.output, 'HW_FILE', args.hw_file)
+        hw_file_changed = common_utils.FilesChanged(
+            args.output, 'HW_FILE', common_utils.GetSdtFiles(args.hw_file))
         if not hw_file_changed and os.path.exists(hw_info_cache):
             hw_info = yaml_utils.ReadYaml(hw_info_cache) or {}
 
