@@ -740,7 +740,8 @@ YoctoGenericMachines = ('microblaze-v-generic', 'zynq-generic',
                         'zynqmp-generic','versal-generic', 'versal-net-generic', 'versal-2ve-2vm-generic',
                         'versal-2vp-generic')
 
-def GenerateYoctoMachine(args, system_conffile, syshw_file, MultiConfDict=''):
+def GenerateYoctoMachine(args, system_conffile, syshw_file, MultiConfDict='',
+                         regenerate=True):
     genmachine_scripts = project_config.GenMachineScriptsPath()
     if not os.path.isfile(system_conffile):
         raise Exception('Failed to generate .conf file, Unable to find config'
@@ -788,10 +789,12 @@ def GenerateYoctoMachine(args, system_conffile, syshw_file, MultiConfDict=''):
     machine_conf_path = os.path.join(machine_conf_dir, machine_conf_file + '.conf')
     machine_override = machine_conf_file
 
-    # Generate the yocto machine if config file changed.
-    if not common_utils.FileChanged(args.output, 'SYSTEM_CONF',
-                                    system_conffile) and \
-            os.path.exists(machine_conf_path):
+    # Generate the yocto machine whenever the caller regenerates the rest of
+    # the configuration. The machine conf also depends on inputs other than
+    # the system config: the SDT location and checksum (SDT_URI) and the
+    # multiconfig list (BBMULTICONFIG), which MultiConfDict only holds when
+    # the multiconfigs were regenerated.
+    if not regenerate and os.path.exists(machine_conf_path):
         return machine_conf_file
 
     logger.info('Generating machine conf file')

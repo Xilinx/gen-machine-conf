@@ -437,7 +437,8 @@ def GenerateConfiguration(args, hw_info, system_conffile, syshw_file, MCObject=N
             MultiConfDict = MCObject.GenerateMultiConfigs()
 
     machine_conf_file = yocto_machine.GenerateYoctoMachine(
-        args, system_conffile, syshw_file, MultiConfDict)
+        args, system_conffile, syshw_file, MultiConfDict,
+        regenerate=GenMultiConf)
 
     update_buildconf.GenLocalConf(args.localconf,
                                   machine_conf_file,
