@@ -214,6 +214,9 @@ def GenKconfigProj(args, system_conffile, hw_info, MCObject=None):
         if hasattr(args, 'domain_file') and args.domain_file:
             _multiconfig_min = MultiConfigYaml(args.domain_file, hw_info['multiconfigs'])
             multiconfig_min =  list(dict.fromkeys(multiconfig_min + _multiconfig_min))
+            # Kept for PreProcessSysConf(), which enables them explicitly.
+            hw_info['domain_multiconfigs'] = [
+                mc for mc in _multiconfig_min if mc in bbmctargets]
     else:
         bbmctargets = []
         multiconfig_min = []
@@ -310,6 +313,15 @@ def PreProcessSysConf(args, system_conffile, hw_info):
         common_utils.UpdateConfigValue('CONFIG_YOCTO_MC_DOMAIN_FILEPATH',
                                        f'"{args.domain_file}"',
                                        system_conffile)
+        # The Kconfig enables the multiconfigs of the domain file by default
+        # only, and conf keeps the value a previous run saved for a symbol,
+        # even if that was just its default then. Enable them explicitly, as
+        # for the other command-line options. A multiconfig the user disables
+        # with --add-config is still disabled, as that is applied below.
+        for mc in hw_info.get('domain_multiconfigs', []):
+            common_utils.UpdateConfigValue(
+                'CONFIG_YOCTO_BBMC_%s' % mc.upper().replace('-', '_'), 'y',
+                system_conffile)
 
     # Read the YAML kconfig variables and update the project configs
     Yamlconfigs = yaml_utils.TemplateYamlData.get('kconfig', {})
