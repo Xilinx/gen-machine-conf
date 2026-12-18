@@ -196,8 +196,9 @@ def GenKconfigProj(args, system_conffile, hw_info, MCObject=None):
     if not os.path.isfile(Kconfig_syshw):
         raise Exception('%s is not found in tool' % Kconfig_syshw)
 
+    # Only query the hash here. GenerateConfiguration() checks HW_FILE again
+    # to decide whether to regenerate, and records it once that is done.
     if common_utils.FileChanged(args.output, 'HW_FILE', args.hw_file):
-        common_utils.CommitFileHash(args.output, 'HW_FILE', args.hw_file)
         # When multiple SDT files configured with same memory ip with different
         # size offsets mconf/conf will use the old configs instead of new
         # to fix that removing old MEMORY related configs from sysconfig
