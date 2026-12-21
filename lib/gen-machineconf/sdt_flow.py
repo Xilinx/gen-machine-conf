@@ -194,6 +194,12 @@ class sdtGenerateMultiConfigFiles(multiconfigs.GenerateMultiConfigFiles):
         # Build device tree
         lopper_args = ''
         domain_files = [lopdts]
+        # The baremetal ttcps driver expects each TTC counter as a separate
+        # node (one driver instance per counter). Split the cdns,ttc nodes,
+        # as the embeddedsw BSP flow (create_bsp.py) does. Zephyr uses one
+        # node per TTC block, like Linux, so leave its tree as it is.
+        if not self.os_hint.startswith('zephyr'):
+            domain_files.append('lop-ttc-split.dts')
         subcommand_args = f'gen_domain_dts {self.cpuname}'
         #TODO: xilpm fails with domain dts for zynqmp platform, revert this once its fixed in lopper
         if self.args.soc_family == 'zynqmp' and self.os_hint == 'fsbl':
